@@ -1,3 +1,4 @@
 /target
 /dist
 krono_data.json
+.gitignore
