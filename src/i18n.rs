@@ -39,6 +39,17 @@ impl Lang {
 
 
 const TABLE: &[(&str, &str, &str, &str)] = &[
+    ("update_title", "Actualizaciones", "Updates", "Actualitzacions"),
+    ("update_check_btn", "Buscar actualizaciones", "Check for updates", "Cercar actualitzacions"),
+    ("update_current", "Versión actual", "Current version", "Versió actual"),
+    ("update_checking", "Buscando actualizaciones…", "Checking for updates…", "Cercant actualitzacions…"),
+    ("update_uptodate", "Ya tienes la última versión.", "You already have the latest version.", "Ja tens l'última versió."),
+    ("update_available", "Nueva versión disponible:", "New version available:", "Nova versió disponible:"),
+    ("update_download_btn", "Descargar e instalar", "Download and install", "Descarregar i instal·lar"),
+    ("update_downloading", "Descargando e instalando…", "Downloading and installing…", "Descarregant i instal·lant…"),
+    ("update_installed", "Actualización instalada. Reinicia la aplicación.", "Update installed. Restart the application.", "Actualització instal·lada. Reinicia l'aplicació."),
+    ("update_restart_btn", "Reiniciar ahora", "Restart now", "Reiniciar ara"),
+    ("update_error", "Error:", "Error:", "Error:"),
     ("locale", "es-ES", "en-GB", "ca-ES"),
     ("default_entity", "Módulos", "Subjects", "Mòduls"),
     ("nav_abs", "Faltas", "Absences", "Faltes"),

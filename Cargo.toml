@@ -1,6 +1,6 @@
 [package]
 name = "krono-control"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Krono Control - control de faltas, horario, tareas y notas (Rust puro)"
 
@@ -15,6 +15,7 @@ uuid = { version = "1", features = ["v4"] }
 dirs = "6"
 rfd = "0.15"
 image = { version = "0.25", default-features = false, features = ["png"] }
+self_update = { version = "0.44", default-features = false, features = ["reqwest", "rustls"] }
 
 [target.'cfg(windows)'.dependencies]
 tray-icon = "0.21"
@@ -35,7 +36,7 @@ panic = "abort"
 [package.metadata.packager]
 product-name = "Krono Control"
 identifier = "com.krono.control"
-version = "1.0.0"
+version = "1.1.0"
 description = "Control de faltas, horario, tareas y notas"
 out-dir = "dist"
 formats = ["nsis"]

@@ -158,7 +158,6 @@ pub fn seg_ctrl(ui: &mut Ui, labels: &[&str], current: usize) -> Option<usize> {
         let resp = ui.interact(r, ui.scope_id().with(("seg", i)), Sense::click());
         let on = i == current;
         if on {
-            // sombra + fondo tarjeta
             ui.painter().rect_filled(r.translate(vec2(0.0, 2.0)).expand(1.0), CornerRadius::same(7), Color32::from_black_alpha(60));
             ui.painter().rect_filled(r, CornerRadius::same(7), CARD);
         } else if resp.hovered() {
@@ -331,7 +330,7 @@ pub fn show_popup(
                 .inner_margin(Margin::same(margin))
                 .show(ui, |ui| {
                     if let Some(mw) = min_width {
-                        ui.set_min_width(mw - 2.0 * margin as f32);
+                        ui.set_width((mw - 2.0 * margin as f32).max(20.0));
                     }
                     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                     content(ui, &mut close);
@@ -460,38 +459,59 @@ pub fn dropdown(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, val
         if enter {
             choose = Some(hl.clamp(0, n - 1) as usize);
         }
-        let out = show_popup(&ctx, id, rect, Some(w.max(150.0)), 4, |ui, close| {
-            egui::ScrollArea::vertical().max_height(280.0).auto_shrink([true, true]).show(ui, |ui| {
-                for (i, o) in opts.iter().enumerate() {
-                    let ow = ui.available_width().max(150.0);
-                    let (r, rr) = ui.allocate_exact_size(vec2(ow, 34.0), Sense::click());
-                    if rr.hovered() && ui.input(|i| i.pointer.delta() != Vec2::ZERO) {
-                        hl = i as i32;
+
+        // Ancho del popup = el de la opción más larga (con tope de 300 px)
+        let fpop = FontId::new(14.0, egui::FontFamily::Proportional);
+        let fpop_b = FontId::new(14.0, bold_family());
+        let mut max_opt_w: f32 = 0.0;
+        for o in opts {
+            let g1 = ui.painter().layout_no_wrap(o.l.clone(), fpop.clone(), TX);
+            let g2 = ui.painter().layout_no_wrap(o.l.clone(), fpop_b.clone(), TX);
+            let dot_w_o = if o.dot.is_some() { 16.0 } else { 0.0 };
+            let needed = 10.0 + dot_w_o + g1.size().x.max(g2.size().x) + 33.0 + 10.0;
+            max_opt_w = max_opt_w.max(needed);
+        }
+        let pop_w = max_opt_w.clamp(120.0, 300.0);
+        let pop_inner_w = (pop_w - 8.0).max(20.0);
+
+        let out = show_popup(&ctx, id, rect, Some(pop_w), 4, |ui, close| {
+            egui::ScrollArea::vertical()
+                .id_salt(id.with("dd-list"))
+                .max_height(280.0)
+                .auto_shrink([true, true])
+                .show(ui, |ui| {
+                    ui.set_width(pop_inner_w);
+                    for (i, o) in opts.iter().enumerate() {
+                        let (r, rr) = ui.allocate_exact_size(vec2(pop_inner_w, 34.0), Sense::click());
+                        if rr.hovered() && ui.input(|i| i.pointer.delta() != Vec2::ZERO) {
+                            hl = i as i32;
+                        }
+                        if hl == i as i32 {
+                            ui.painter().rect_filled(r, CornerRadius::same(6), hover());
+                        }
+                        let is_sel = Some(i) == sel;
+                        let mut x = r.left() + 10.0;
+                        if let Some(c) = o.dot {
+                            ui.painter().circle_filled(pos2(x + 4.0, r.center().y), 4.0, c);
+                            x += 16.0;
+                        }
+                        let f = FontId::new(14.0, if is_sel { bold_family() } else { egui::FontFamily::Proportional });
+                        let g = ui.painter().layout_no_wrap(o.l.clone(), f, TX);
+                        let max_text_w = (r.right() - 30.0 - x).max(10.0);
+                        let clip = Rect::from_min_max(pos2(x, r.top()), pos2(x + max_text_w, r.bottom()));
+                        ui.painter().with_clip_rect(clip).galley(pos2(x, r.center().y - g.size().y / 2.0), g, TX);
+                        if is_sel {
+                            paint_icon(ui, Icon::Check, Rect::from_center_size(pos2(r.right() - 17.0, r.center().y), Vec2::splat(15.0)), 15.0, OK);
+                        }
+                        if rr.hovered() {
+                            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                        }
+                        if rr.clicked() {
+                            choose = Some(i);
+                            *close = true;
+                        }
                     }
-                    if hl == i as i32 {
-                        ui.painter().rect_filled(r, CornerRadius::same(6), hover());
-                    }
-                    let is_sel = Some(i) == sel;
-                    let mut x = r.left() + 10.0;
-                    if let Some(c) = o.dot {
-                        ui.painter().circle_filled(pos2(x + 4.0, r.center().y), 4.0, c);
-                        x += 16.0;
-                    }
-                    let f = FontId::new(14.0, if is_sel { bold_family() } else { egui::FontFamily::Proportional });
-                    let g = ui.painter().layout_no_wrap(o.l.clone(), f, TX);
-                    ui.painter().galley(pos2(x, r.center().y - g.size().y / 2.0), g, TX);
-                    if is_sel {
-                        paint_icon(ui, Icon::Check, Rect::from_center_size(pos2(r.right() - 17.0, r.center().y), Vec2::splat(15.0)), 15.0, OK);
-                    }
-                    if rr.hovered() {
-                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-                    }
-                    if rr.clicked() {
-                        choose = Some(i);
-                        *close = true;
-                    }
-                }
-            });
+                });
         });
         ctx.data_mut(|d| d.insert_temp(id.with("hl"), hl));
         if let Some(i) = choose {
@@ -760,7 +780,7 @@ struct PickState {
     mi: i32,
     vy: i32,
     vm: i32, // 0..11
-    fresh: bool,
+    fresh: u8,
 }
 
 pub fn fmt_pick(lang: Lang, kind: PickKind, v: &str) -> String {
@@ -818,12 +838,13 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
         ui.painter().rect_stroke(rect, CornerRadius::same(R9), focus_ring(), StrokeKind::Outside);
     }
     let total = icon_w + galley.size().x;
-    let mut x = if st.cell || st.width.is_some() && false { rect.center().x - total / 2.0 } else { rect.left() + 12.0 };
+    let mut x = if st.cell { rect.center().x - total / 2.0 } else { rect.left() + 12.0 };
     if !st.cell {
         paint_icon(ui, if has_date { Icon::Cal } else { Icon::Clock }, Rect::from_min_size(pos2(x, rect.center().y - 7.5), Vec2::splat(15.0)), 15.0, MU);
         x += icon_w;
     }
-    ui.painter().galley(pos2(x, rect.center().y - galley.size().y / 2.0), galley, col);
+    let clip = Rect::from_min_max(pos2(x, rect.top()), pos2(rect.right() - 8.0, rect.bottom()));
+    ui.painter().with_clip_rect(clip).galley(pos2(x, rect.center().y - galley.size().y / 2.0), galley, col);
     if resp.hovered() {
         ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
     }
@@ -831,11 +852,23 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
     let now = Local::now();
     let today_str = pad_ymd(now.year(), now.month0() as i32, now.day() as i32);
 
+    let mut changed = false;
     if resp.clicked() {
         if open {
-            // Cierra confirmando (como closePopup(true))
-            commit_pick(&ctx, id, kind, value, &mut false);
-            // se gestiona abajo
+            if let Some(ps) = ctx.data(|d| d.get_temp::<PickState>(id.with("st"))) {
+                let out = match kind {
+                    PickKind::Date => ps.date.clone(),
+                    PickKind::Time => format!("{:02}:{:02}", ps.h, ps.mi),
+                    PickKind::DateTime => {
+                        if ps.date.is_empty() { String::new() } else { format!("{}T{:02}:{:02}", ps.date, ps.h, ps.mi) }
+                    }
+                };
+                if out != *value {
+                    *value = out;
+                    changed = true;
+                }
+            }
+            popup_set(&ctx, None);
         } else {
             let cur = value.clone();
             let (mut date, mut h, mut mi) = (String::new(), -1, -1);
@@ -864,26 +897,45 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
                 if p.len() >= 2 { (p[0], p[1] - 1) } else { (now.year(), now.month0() as i32) }
             };
             popup_set(&ctx, Some(id));
-            ctx.data_mut(|d| d.insert_temp(id.with("st"), PickState { date, h, mi, vy, vm, fresh: true }));
+            ctx.data_mut(|d| d.insert_temp(id.with("st"), PickState { date, h, mi, vy, vm, fresh: 3 }));
         }
     }
 
-    let mut changed = false;
     if popup_is_open(&ctx, id) {
-        let mut ps: PickState = ctx.data(|d| d.get_temp(id.with("st"))).unwrap_or(PickState { date: String::new(), h: 8, mi: 0, vy: now.year(), vm: now.month0() as i32, fresh: false });
-        let mut close_commit = false; // confirmar
+        let mut ps: PickState = ctx.data(|d| d.get_temp(id.with("st"))).unwrap_or(PickState { date: String::new(), h: 8, mi: 0, vy: now.year(), vm: now.month0() as i32, fresh: 0 });
+        let mut close_commit = false;
         let mut close_nocommit = false;
-        let fresh = ps.fresh;
-        ps.fresh = false;
-        let out = show_popup(&ctx, id, rect, None, 0, |ui, _close| {
+        let fresh_frames = ps.fresh > 0;
+        if ps.fresh > 0 {
+            ps.fresh -= 1;
+        }
+
+        let date_w: f32 = 252.0;
+        let time_w: f32 = 120.0;
+        let sep_w: f32 = 1.0;
+        let mut pop_w: f32 = if has_date && has_time {
+            date_w + sep_w + time_w
+        } else if has_date {
+            date_w
+        } else {
+            time_w
+        };
+        if has_time && !has_date {
+            pop_w = pop_w.max(172.0); // espacio para Ahora + Listo
+        }
+        let list_h: f32 = 254.0;
+        let sep_h: f32 = 278.0;
+
+        let out = show_popup(&ctx, id, rect, Some(pop_w), 0, |ui, _close| {
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
+
+                // ---------- Calendario ----------
                 if has_date {
-                    ui.allocate_ui_with_layout(vec2(252.0, 0.0), Layout::top_down(Align::Min), |ui| {
-                        ui.set_width(252.0);
+                    ui.allocate_ui_with_layout(vec2(date_w, 0.0), Layout::top_down(Align::Min), |ui| {
+                        ui.set_width(date_w);
                         Frame::new().inner_margin(Margin::same(12)).show(ui, |ui| {
                             ui.set_width(228.0);
-                            // cabecera
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                                 let (r1, p1) = ui.allocate_exact_size(vec2(27.0, 27.0), Sense::click());
@@ -942,59 +994,84 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
                         });
                     });
                 }
+
+                // ---------- Horas / Minutos ----------
                 if has_time {
-                    // separador
                     if has_date {
-                        let (sr, _) = ui.allocate_exact_size(vec2(1.0, 300.0), Sense::hover());
+                        let (sr, _) = ui.allocate_exact_size(vec2(sep_w, sep_h), Sense::hover());
                         ui.painter().rect_filled(sr, CornerRadius::ZERO, border());
+                    } else {
+                        let side_pad = ((pop_w - time_w) / 2.0).max(0.0);
+                        if side_pad > 0.0 {
+                            ui.add_space(side_pad);
+                        }
                     }
+
                     Frame::new().inner_margin(Margin::same(12)).show(ui, |ui| {
+                        ui.set_width(96.0);
                         ui.horizontal_top(|ui| {
                             ui.spacing_mut().item_spacing = vec2(4.0, 0.0);
                             for col in 0..2 {
                                 let n = if col == 0 { 24 } else { 60 };
                                 let cur = if col == 0 { ps.h } else { ps.mi };
-                                let mut sa = egui::ScrollArea::vertical()
-                                    .id_salt(id.with(("tcol", col)))
-                                    .max_height(250.0)
-                                    .min_scrolled_height(250.0)
-                                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden);
-                                if fresh {
-                                    sa = sa.vertical_scroll_offset((cur as f32 * 34.0 - 125.0 + 17.0).max(0.0));
-                                }
-                                sa.show(ui, |ui| {
-                                    ui.set_width(46.0);
-                                    ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
-                                    for i in 0..n {
-                                        let (r, rr) = ui.allocate_exact_size(vec2(46.0, 32.0), Sense::click());
-                                        let is_sel = i == cur;
-                                        if is_sel {
-                                            ui.painter().rect_filled(r, CornerRadius::same(R9), TX);
-                                        } else if rr.hovered() {
-                                            ui.painter().rect_filled(r, CornerRadius::same(R9), hover());
+                                let col_w = 46.0;
+
+                                ui.allocate_ui_with_layout(
+                                    vec2(col_w, list_h),
+                                    Layout::top_down(Align::Center),
+                                    |ui| {
+                                        ui.set_width(col_w);
+                                        ui.set_height(list_h);
+                                        let mut sa = egui::ScrollArea::vertical()
+                                            .id_salt(id.with(("tcol", col)))
+                                            .max_width(col_w)
+                                            .max_height(list_h)
+                                            .min_scrolled_height(list_h)
+                                            .auto_shrink([false, false])
+                                            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden);
+                                        if fresh_frames {
+                                            let offset = (cur as f32 * 34.0 - list_h / 2.0 + 16.0).max(0.0);
+                                            sa = sa.vertical_scroll_offset(offset);
                                         }
-                                        let f = FontId::new(14.0, if is_sel { bold_family() } else { egui::FontFamily::Proportional });
-                                        ui.painter().text(r.center(), Align2::CENTER_CENTER, format!("{:02}", i), f, if is_sel { BG } else { TX });
-                                        if rr.hovered() { ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand); }
-                                        if rr.clicked() {
-                                            if col == 0 { ps.h = i } else { ps.mi = i }
-                                            if has_date && ps.date.is_empty() {
-                                                ps.date = today_str.clone();
-                                            }
-                                        }
-                                    }
-                                });
+                                        sa.show(ui, |ui| {
+                                            ui.with_layout(Layout::top_down(Align::Center), |ui| {
+                                                ui.set_width(col_w);
+                                                ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
+                                                for i in 0..n {
+                                                    let (r, rr) = ui.allocate_exact_size(vec2(col_w, 32.0), Sense::click());
+                                                    let is_sel = i == cur;
+                                                    if is_sel {
+                                                        ui.painter().rect_filled(r, CornerRadius::same(R9), TX);
+                                                    } else if rr.hovered() {
+                                                        ui.painter().rect_filled(r, CornerRadius::same(R9), hover());
+                                                    }
+                                                    let f = FontId::new(14.0, if is_sel { bold_family() } else { egui::FontFamily::Proportional });
+                                                    ui.painter().text(r.center(), Align2::CENTER_CENTER, format!("{:02}", i), f, if is_sel { BG } else { TX });
+                                                    if rr.hovered() {
+                                                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                                                    }
+                                                    if rr.clicked() {
+                                                        if col == 0 { ps.h = i } else { ps.mi = i }
+                                                        if has_date && ps.date.is_empty() {
+                                                            ps.date = today_str.clone();
+                                                        }
+                                                    }
+                                                }
+                                            });
+                                        });
+                                    },
+                                );
                             }
                         });
                     });
                 }
             });
-            // pie
-            let w = ui.min_rect().width().max(120.0);
-            let (fr, _) = ui.allocate_exact_size(vec2(w, 1.0), Sense::hover());
+
+            // ---------- Pie ----------
+            let (fr, _) = ui.allocate_exact_size(vec2(pop_w, 1.0), Sense::hover());
             ui.painter().rect_filled(fr, CornerRadius::ZERO, border());
             Frame::new().inner_margin(Margin::symmetric(12, 10)).show(ui, |ui| {
-                ui.set_width(w - 24.0);
+                ui.set_width(pop_w - 24.0);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     let lbl = if kind == PickKind::Date { i18n::t(lang, "today") } else { i18n::t(lang, "now") };
@@ -1009,7 +1086,7 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
                             ps.mi = now.minute() as i32;
                             ps.vy = now.year();
                             ps.vm = now.month0() as i32;
-                            ps.fresh = true;
+                            ps.fresh = 3;
                         }
                     }
                     if kind != PickKind::Date {
@@ -1022,11 +1099,15 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
                 });
             });
         });
+
         if out.escape {
             close_nocommit = true;
         }
         if out.outside {
             close_commit = true;
+        }
+        if close_commit && has_date && ps.date.is_empty() {
+            ps.date = today_str.clone();
         }
         ctx.data_mut(|d| d.insert_temp(id.with("st"), ps.clone()));
         if close_nocommit && !close_commit {
@@ -1047,11 +1128,6 @@ pub fn picker(ui: &mut Ui, id_src: impl std::hash::Hash + std::fmt::Debug, value
         }
     }
     changed
-}
-
-fn commit_pick(ctx: &Context, id: Id, kind: PickKind, _value: &mut String, _changed: &mut bool) {
-    // Al pulsar de nuevo el botón con el popup abierto simplemente se cierra confirmando el estado local.
-    let _ = (ctx, id, kind);
 }
 
 // ===========================================================================
@@ -1312,6 +1388,8 @@ pub fn table_row(ui: &mut Ui, tbl: &Table, o: &RowOpts, row_id: impl std::hash::
     }
     ui.painter().set(bg_slot, Shape::Vec(shapes));
     ui.allocate_rect(row_rect, Sense::hover());
+    let gap = ui.spacing().item_spacing.y;
+    ui.add_space(-gap);
     row_rect
 }
 

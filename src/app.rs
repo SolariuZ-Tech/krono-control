@@ -76,6 +76,9 @@ pub enum Act {
     SetCell { day: u32, idx: usize, code: String },
     ExportPreset,
     ImportPreset,
+    CheckUpdates,
+    InstallUpdate(String),
+    RestartApp,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -186,6 +189,7 @@ pub struct View {
     pub last_day: String,
     pub save_err: bool,
     pub dirty: bool,
+    pub update_notified: bool,
 }
 
 impl View {
@@ -233,6 +237,7 @@ impl View {
             last_day: today(),
             save_err: false,
             dirty: false,
+            update_notified: false,
         }
     }
 
@@ -331,6 +336,16 @@ impl eframe::App for App {
         let s: &mut State = &mut guard;
         sync_view(s, &mut self.v);
 
+        // Aviso automático si hay una actualización disponible
+        if !self.v.update_notified {
+            if let crate::updater::UpdateStatus::Available { version } = crate::updater::status() {
+                self.v.update_notified = true;
+                let msg = format!("{} v{}", s.t("update_available"), version);
+                let title = s.t("update_title").to_string();
+                show_alert(&mut self.v, s, msg, Some(&title), Icon::Ok);
+            }
+        }
+
         // ---- fondo
         let full = ui.max_rect();
         ui.painter().rect_filled(full, CornerRadius::ZERO, BG);
@@ -390,10 +405,15 @@ impl eframe::App for App {
             self.v.save_err = save_state(s).is_err();
         }
 
-        // ---- reloj en vivo y resaltados
+        // ---- reloj en vivo, resaltados y actualizaciones en curso
         let animating = matches!(&self.v.hl, Some((_, t)) if t.elapsed() < Duration::from_millis(2500));
-        if animating {
-            ctx.request_repaint_after(Duration::from_millis(60));
+        let updater_busy = matches!(
+            crate::updater::status(),
+            crate::updater::UpdateStatus::Checking
+                | crate::updater::UpdateStatus::Downloading { .. }
+        );
+        if animating || updater_busy {
+            ctx.request_repaint_after(Duration::from_millis(100));
         } else {
             self.v.hl = None;
             ctx.request_repaint_after(Duration::from_millis(1000));
@@ -622,9 +642,21 @@ pub fn mod_opts(s: &State, general: bool) -> Vec<DdOpt> {
 pub fn note_options(s: &State) -> Vec<DdOpt> {
     let mut v = vec![DdOpt::new("", "Sin nota vinculada")];
     for n in &s.notes {
-        let base = if !n.title.is_empty() { &n.title } else if !n.text.is_empty() { &n.text } else { "Nota sin título" };
-        let label: String = base.chars().take(38).collect();
-        v.push(DdOpt::new(n.id.clone(), if n.m.is_empty() { label } else { format!("[{}] {}", n.m, label) }));
+        let base = if !n.title.is_empty() {
+            &n.title
+        } else if !n.text.is_empty() {
+            &n.text
+        } else {
+            "Nota sin título"
+        };
+        let mut label: String = base.chars().take(24).collect();
+        if base.chars().count() > 24 {
+            label.push('…');
+        }
+        v.push(DdOpt::new(
+            n.id.clone(),
+            if n.m.is_empty() { label } else { format!("[{}] {}", n.m, label) },
+        ));
     }
     v
 }
@@ -632,7 +664,18 @@ pub fn note_options(s: &State) -> Vec<DdOpt> {
 fn task_options_for_notes(s: &State) -> Vec<DdOpt> {
     let mut v = vec![DdOpt::new("", "Ninguna tarea vinculada")];
     for tk in &s.tasks {
-        v.push(DdOpt::new(tk.id.clone(), format!("{}{}", if tk.m.is_empty() { String::new() } else { format!("[{}] ", tk.m) }, tk.title)));
+        let mut base: String = tk.title.chars().take(24).collect();
+        if tk.title.chars().count() > 24 {
+            base.push('…');
+        }
+        v.push(DdOpt::new(
+            tk.id.clone(),
+            format!(
+                "{}{}",
+                if tk.m.is_empty() { String::new() } else { format!("[{}] ", tk.m) },
+                base
+            ),
+        ));
     }
     v
 }
@@ -897,6 +940,9 @@ fn go_to(v: &mut View, tab: Tab, id: &str) {
 
 fn apply(a: Act, s: &mut State, v: &mut View, ctx: &egui::Context) {
     match a {
+        Act::CheckUpdates => crate::updater::check_async(),
+        Act::InstallUpdate(version) => crate::updater::install_async(version),
+        Act::RestartApp => crate::updater::restart_now(),
         Act::SetAbsMode(m) => v.abs_mode = m,
         Act::AddAbs => {
             if s.mods.is_empty() {

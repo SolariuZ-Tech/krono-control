@@ -7,6 +7,7 @@ mod notes;
 mod pages;
 mod sys;
 mod theme;
+mod updater;
 mod widgets;
 
 use std::sync::{Arc, Mutex};
@@ -22,6 +23,9 @@ fn main() -> eframe::Result<()> {
 
     let data = Arc::new(Mutex::new(model::load_state()));
     sys::spawn_notifier(data.clone());
+
+    // Comprobación automática al arrancar (en segundo plano)
+    updater::check_async();
 
     let mut vp = egui::ViewportBuilder::default()
         .with_title("Krono Control")
