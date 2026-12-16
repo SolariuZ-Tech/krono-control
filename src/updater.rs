@@ -1,4 +1,5 @@
-//! Actualización automática desde GitHub Releases.
+//! Actualización automática desde GitHub Releases: descarga el instalador
+//! (el `*-setup.exe` de cargo-packager) y lo ejecuta.
 
 use crate::model;
 use std::path::PathBuf;
@@ -6,8 +7,8 @@ use std::sync::{Mutex, OnceLock};
 
 const REPO_OWNER: &str = "SolariuZ-Tech";
 const REPO_NAME: &str = "krono-control";
-const BIN_NAME: &str = "krono-control"; // sin .exe: self_update añade EXE_SUFFIX
-const ASSET_NAME: &str = "krono-control.exe"; // archivo que se sube a cada release
+// Sirve cualquier nombre que acabe así, p. ej. krono-control_1.2.1_x64-setup.exe
+const INSTALLER_SUFFIX: &str = "-setup.exe";
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -40,8 +41,12 @@ fn normalize_version(v: &str) -> String {
     v.trim().trim_start_matches('v').to_string()
 }
 
-fn asset_present(rel: &self_update::update::Release) -> bool {
-    rel.assets.iter().any(|a| a.name == ASSET_NAME)
+fn installer_of(
+    rel: &self_update::update::Release,
+) -> Option<&self_update::update::ReleaseAsset> {
+    rel.assets
+        .iter()
+        .find(|a| a.name.to_lowercase().ends_with(INSTALLER_SUFFIX))
 }
 
 fn fetch_releases() -> self_update::errors::Result<Vec<self_update::update::Release>> {
@@ -67,9 +72,9 @@ fn check_latest() -> UpdateStatus {
     match self_update::version::bump_is_greater(CURRENT_VERSION, &latest) {
         Ok(false) => UpdateStatus::UpToDate,
         Ok(true) => {
-            if !asset_present(rel) {
+            if installer_of(rel).is_none() {
                 return UpdateStatus::Error(
-                    "La última release no incluye el ejecutable krono-control.exe.".into(),
+                    "La última release no incluye el instalador (-setup.exe).".into(),
                 );
             }
             UpdateStatus::Available { version: latest }
@@ -95,35 +100,50 @@ pub fn check_async() {
     });
 }
 
-/// Descarga e instala la última release en segundo plano.
+/// Instalador ya descargado, pendiente de ejecutar
+static INSTALLER: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+fn download_installer(version: &str) -> Result<PathBuf, String> {
+    let releases = fetch_releases().map_err(|e| e.to_string())?;
+    let asset = releases
+        .iter()
+        .find(|r| normalize_version(&r.version) == version)
+        .and_then(installer_of)
+        .ok_or("no se encontró el instalador en la release")?;
+
+    let name = std::path::Path::new(&asset.name)
+        .file_name()
+        .ok_or("nombre de archivo no válido")?;
+    let path = std::env::temp_dir().join(name);
+    let file = std::fs::File::create(&path).map_err(|e| e.to_string())?;
+    self_update::Download::from_url(&asset.download_url)
+        // la URL es de la API: sin esta cabecera devuelve JSON en vez del archivo
+        .set_header(
+            http::header::ACCEPT,
+            http::HeaderValue::from_static("application/octet-stream"),
+        )
+        .download_to(&file)
+        .map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+/// Descarga el instalador de esa versión en segundo plano.
 pub fn install_async(version: String) {
     {
         let mut st = cell().lock().unwrap();
         if matches!(*st, UpdateStatus::Downloading { .. }) {
             return;
         }
-        *st = UpdateStatus::Downloading { version };
+        *st = UpdateStatus::Downloading {
+            version: version.clone(),
+        };
     }
-    std::thread::spawn(|| {
-        let res = self_update::backends::github::Update::configure()
-            .repo_owner(REPO_OWNER)
-            .repo_name(REPO_NAME)
-            .bin_name(BIN_NAME)
-            // sin esto self_update busca el "target" en el nombre y no encuentra el .exe
-            .identifier(ASSET_NAME)
-            .current_version(CURRENT_VERSION)
-            .show_download_progress(false)
-            .show_output(false)
-            .no_confirm(true)
-            .build()
-            .and_then(|b| b.update());
-
-        match res {
-            Ok(st) => set(UpdateStatus::Installed {
-                version: normalize_version(st.version()),
-            }),
-            Err(e) => set(UpdateStatus::Error(format!("Error al instalar: {}", e))),
+    std::thread::spawn(move || match download_installer(&version) {
+        Ok(path) => {
+            *INSTALLER.lock().unwrap() = Some(path);
+            set(UpdateStatus::Installed { version });
         }
+        Err(e) => set(UpdateStatus::Error(format!("Error al descargar: {}", e))),
     });
 }
 
@@ -187,32 +207,20 @@ fn plain_notes(md: &str) -> String {
     lines.join("\n").trim().to_string()
 }
 
-/// Cierra la app y la vuelve a abrir con el ejecutable ya actualizado.
-pub fn restart_now() -> ! {
-    if let Ok(exe) = std::env::current_exe() {
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            // raw_arg: cmd no entiende las comillas escapadas que añade `args`
-            let cmd = format!(
-                "/C ping -n 2 127.0.0.1 >nul & start \"\" \"{}\"",
-                exe.display()
-            );
-            let _ = std::process::Command::new("cmd")
-                .raw_arg(cmd)
-                .creation_flags(CREATE_NO_WINDOW)
-                .spawn();
-        }
-
-        #[cfg(not(windows))]
-        {
-            let exe_s = exe.to_string_lossy().replace('"', "\\\"");
-            let cmd = format!("sleep 1; exec \"{}\"", exe_s);
-            let _ = std::process::Command::new("sh").args(["-c", &cmd]).spawn();
-        }
+/// Ejecuta el instalador descargado y cierra la app.
+/// `/P`: sólo muestra la barra de progreso. `/R`: vuelve a abrir la app al terminar.
+pub fn restart_now() {
+    let Some(path) = INSTALLER.lock().unwrap().clone() else {
+        return;
+    };
+    match std::process::Command::new(path).args(["/P", "/R"]).spawn() {
+        Ok(_) => std::process::exit(0),
+        // si no arranca, la app sigue abierta y muestra el motivo
+        Err(e) => set(UpdateStatus::Error(format!(
+            "No se pudo abrir el instalador: {}",
+            e
+        ))),
     }
-    std::process::exit(0);
 }
 
 #[cfg(test)]
