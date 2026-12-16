@@ -217,13 +217,14 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
     };
 
     let mode = v.abs_mode;
+    let narrow = ui.available_width() < 740.0;
     let tbl = Table::new(
         ui,
         &[
             W::Flex(1.0),
-            W::Px(100.0),
-            W::Px(92.0),
-            W::Frac(0.40),
+            W::Px(if narrow { 70.0 } else { 100.0 }),
+            W::Px(if narrow { 76.0 } else { 92.0 }),
+            W::Frac(if narrow { 0.28 } else { 0.40 }),
             W::Px(92.0),
         ],
         0.0,
@@ -423,15 +424,17 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
             let add_w = 100.0;
-            let fixed = 150.0 + 150.0 + 72.0 + 96.0 + 80.0 + add_w + 10.0 * 7.0;
-            let note_w = (total - fixed).clamp(110.0, 220.0);
+            let small = total < 830.0;
+            let (sel_w, unit_w) = if small { (130.0, 90.0) } else { (150.0, 96.0) };
+            let fixed = 2.0 * sel_w + 72.0 + unit_w + 60.0 + add_w + 10.0 * 6.0;
+            let note_w = (total - fixed).clamp(90.0, 220.0);
             dropdown(
                 ui,
                 "fm",
                 &mut v.fm,
                 &mod_o,
                 DdStyle {
-                    width: Some(150.0),
+                    width: Some(sel_w),
                     ..Default::default()
                 },
             );
@@ -442,7 +445,7 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
                 PickKind::Date,
                 lang,
                 PickStyle {
-                    width: Some(150.0),
+                    width: Some(sel_w),
                     cell: false,
                 },
             );
@@ -465,7 +468,7 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
                 &mut v.fu,
                 &unit_o,
                 DdStyle {
-                    width: Some(96.0),
+                    width: Some(unit_w),
                     ..Default::default()
                 },
             );
@@ -527,7 +530,12 @@ pub fn sched_page(ui: &mut Ui, s: &State, v: &mut View) {
             .collect();
         let tbl = Table::new(
             ui,
-            &[W::Px(125.0), W::Flex(1.0), W::Px(200.0), W::Px(210.0)],
+            &[
+                W::Px(105.0),
+                W::Flex(1.0),
+                W::Px(if ui.available_width() < 800.0 { 150.0 } else { 200.0 }),
+                W::Px(200.0),
+            ],
             0.0,
         );
         let items: Vec<(usize, &String)> = row
@@ -694,7 +702,7 @@ pub fn sched_page(ui: &mut Ui, s: &State, v: &mut View) {
             W::Flex(1.0),
             W::Flex(1.0),
         ],
-        680.0,
+        640.0,
     );
     let o = RowOpts {
         pad_t: 4.0,
@@ -1185,7 +1193,7 @@ pub fn settings_page(ui: &mut Ui, s: &State, v: &mut View) {
 
     // --- Aplicación
     section_title(ui, true, None, s.t("app_title"), |_| {});
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 10.0;
         let mut code = s.lang.clone();
         let opts = vec![
@@ -1276,7 +1284,7 @@ pub fn settings_page(ui: &mut Ui, s: &State, v: &mut View) {
         }
     });
     ui.add_space(14.0);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 22.0;
         labeled(ui, s.t("weeks_lbl"), |ui| {
             if let Some(x) = number_cell(
@@ -1336,8 +1344,8 @@ pub fn settings_page(ui: &mut Ui, s: &State, v: &mut View) {
     section_title(ui, false, None, &s.entity_name(), |_| {});
     {
         let total = ui.available_width();
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 10.0;
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
             color_swatch(ui, "nm-color", &mut v.nm_color, lang, false);
             text_input(ui, &mut v.nm_code, s.t("code_ph"), 140.0);
             let name_w = (total - 36.0 - 140.0 - 82.0 - 105.0 - 130.0 - 10.0 * 6.0).max(120.0);
@@ -1552,7 +1560,7 @@ pub fn settings_page(ui: &mut Ui, s: &State, v: &mut View) {
             W::Flex(1.0),
             W::Px(50.0),
         ],
-        680.0,
+        640.0,
     );
     let o = RowOpts {
         pad_t: 4.0,

@@ -365,12 +365,14 @@ impl eframe::App for App {
         let full = ui.max_rect();
         ui.painter().rect_filled(full, CornerRadius::ZERO, BG);
 
-        // ---- navegación (200 px) + contenido
-        let nav_rect = Rect::from_min_size(full.min, vec2(200.0, full.height()));
-        let main_rect = Rect::from_min_max(pos2(full.left() + 200.0, full.top()), full.max);
+        // ---- navegación + contenido (ventana estrecha: barra sólo con iconos)
+        let compact = full.width() < 950.0;
+        let nav_w = if compact { 64.0 } else { 200.0 };
+        let nav_rect = Rect::from_min_size(full.min, vec2(nav_w, full.height()));
+        let main_rect = Rect::from_min_max(pos2(full.left() + nav_w, full.top()), full.max);
         {
             let mut nav = ui.new_child(UiBuilder::new().max_rect(nav_rect).layout(Layout::top_down(Align::Min)));
-            draw_nav(&mut nav, s, &mut self.v);
+            draw_nav(&mut nav, s, &mut self.v, compact);
         }
         {
             let mut main = ui.new_child(UiBuilder::new().max_rect(main_rect).layout(Layout::top_down(Align::Min)));
@@ -381,8 +383,9 @@ impl eframe::App for App {
                 .show(&mut main, |ui| {
                     let r = ui.available_rect_before_wrap();
                     let w = r.width().min(1060.0);
-                    let inner_w = (w - 80.0).max(300.0);
-                    let x0 = r.left() + (r.width() - w) / 2.0 + 40.0;
+                    let pad = if r.width() < 900.0 { 22.0 } else { 40.0 };
+                    let inner_w = (w - 2.0 * pad).max(300.0);
+                    let x0 = r.left() + (r.width() - w) / 2.0 + pad;
                     let top = r.top() + 32.0;
                     let mut page = ui.new_child(
                         UiBuilder::new()
@@ -440,17 +443,20 @@ impl eframe::App for App {
 // Barra lateral
 // ---------------------------------------------------------------------------
 
-fn draw_nav(ui: &mut Ui, s: &State, v: &mut View) {
+fn draw_nav(ui: &mut Ui, s: &State, v: &mut View, compact: bool) {
     let lang = s.lang();
     let top = ui.max_rect().top() + 24.0;
     let x = ui.max_rect().left() + 12.0;
-    let w = 176.0;
+    let w = if compact { 40.0 } else { 176.0 };
 
     // marca
     let by = top + 2.0;
-    paint_brand_dot(ui, pos2(x + 12.0 + 4.5, by + 11.0), 4.5);
+    let dot_x = if compact { x + w / 2.0 } else { x + 12.0 + 4.5 };
+    paint_brand_dot(ui, pos2(dot_x, by + 11.0), 4.5);
+    if !compact {
     ui.painter().text(pos2(x + 12.0 + 18.0, by + 11.0), Align2::LEFT_CENTER, "Krono Control", egui::FontId::new(15.0, bold_family()), TX);
     ui.painter().text(pos2(x + w - 12.0, by + 12.0), Align2::RIGHT_CENTER, format!("v{}", VERSION), egui::FontId::new(10.0, egui::FontFamily::Proportional), alpha(MU, 0.8));
+    }
 
     let items: [(Tab, Icon, &str); 5] = [
         (Tab::Abs, Icon::NavAbs, "nav_abs"),
@@ -468,8 +474,12 @@ fn draw_nav(ui: &mut Ui, s: &State, v: &mut View) {
             ui.painter().rect_filled(r, CornerRadius::same(10), fill());
         }
         let col = if on || resp.hovered() { TX } else { MU };
-        paint_icon(ui, *icon, Rect::from_center_size(pos2(r.left() + 12.0 + 8.5, r.center().y), vec2(17.0, 17.0)), 17.0, if on { BLUE_FOCUS } else { alpha(col, 0.85) });
-        ui.painter().text(pos2(r.left() + 12.0 + 17.0 + 10.0, r.center().y), Align2::LEFT_CENTER, i18n::t(lang, key), egui::FontId::new(14.0, egui::FontFamily::Proportional), col);
+        paint_icon(ui, *icon, Rect::from_center_size(pos2(if compact { r.center().x } else { r.left() + 12.0 + 8.5 }, r.center().y), vec2(17.0, 17.0)), 17.0, if on { BLUE_FOCUS } else { alpha(col, 0.85) });
+        if !compact {
+            ui.painter().text(pos2(r.left() + 12.0 + 17.0 + 10.0, r.center().y), Align2::LEFT_CENTER, i18n::t(lang, key), egui::FontId::new(14.0, egui::FontFamily::Proportional), col);
+        } else if resp.hovered() {
+            show_tip(ui.ctx(), i18n::t(lang, key), TX);
+        }
         if resp.hovered() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
@@ -483,8 +493,10 @@ fn draw_nav(ui: &mut Ui, s: &State, v: &mut View) {
     let bottom = ui.max_rect().bottom() - 24.0;
     let dot = if v.save_err { WA } else { OK };
     let txt_s = if v.save_err { s.t("disk_err") } else { s.t("saved_disk") };
-    ui.painter().circle_filled(pos2(x + 12.0 + 3.0, bottom - 14.0), 3.0, dot);
+    ui.painter().circle_filled(pos2(dot_x, bottom - 14.0), 3.0, dot);
+    if !compact {
     ui.painter().text(pos2(x + 12.0 + 6.0 + 6.0, bottom - 14.0), Align2::LEFT_CENTER, txt_s, egui::FontId::new(11.0, egui::FontFamily::Proportional), MU);
+    }
 }
 
 // ---------------------------------------------------------------------------
