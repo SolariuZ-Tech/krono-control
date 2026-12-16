@@ -40,6 +40,8 @@ identifier = "com.krono.control"
 version = "1.2.1"
 description = "Control de faltas, horario, tareas y notas"
 out-dir = "dist"
+# compila antes de empaquetar: sin esto se mete el .exe que hubiera en target/release
+before-packaging-command = "cargo build --release"
 formats = ["nsis"]
 icons = ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"]
 
