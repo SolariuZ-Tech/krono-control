@@ -42,7 +42,9 @@ pub fn ensure_single_instance() -> bool {
                     let mut conn = conn;
                     let _ = conn.set_read_timeout(Some(Duration::from_millis(800)));
                     let mut line = String::new();
-                    if BufReader::new(&conn).read_line(&mut line).is_ok() && line.trim() == "krono-show" {
+                    if BufReader::new(&conn).read_line(&mut line).is_ok()
+                        && line.trim() == "krono-show"
+                    {
                         let _ = conn.write_all(b"krono-ok\n");
                         request_show();
                     }
@@ -51,11 +53,15 @@ pub fn ensure_single_instance() -> bool {
             true
         }
         Err(_) => {
-            if let Ok(mut c) = TcpStream::connect_timeout(&([127, 0, 0, 1], PORT).into(), Duration::from_millis(500)) {
+            if let Ok(mut c) = TcpStream::connect_timeout(
+                &([127, 0, 0, 1], PORT).into(),
+                Duration::from_millis(500),
+            ) {
                 let _ = c.set_read_timeout(Some(Duration::from_millis(800)));
                 if c.write_all(b"krono-show\n").is_ok() {
                     let mut line = String::new();
-                    if BufReader::new(&c).read_line(&mut line).is_ok() && line.trim() == "krono-ok" {
+                    if BufReader::new(&c).read_line(&mut line).is_ok() && line.trim() == "krono-ok"
+                    {
                         return false;
                     }
                 }
@@ -72,7 +78,11 @@ pub fn ensure_single_instance() -> bool {
 fn notify(title: &str, body: &str) {
     #[cfg(windows)]
     {
-        let _ = notify_rust::Notification::new().summary(title).body(body).appname("Krono Control").show();
+        let _ = notify_rust::Notification::new()
+            .summary(title)
+            .body(body)
+            .appname("Krono Control")
+            .show();
     }
     #[cfg(not(windows))]
     {
@@ -94,7 +104,15 @@ fn check(data: &Arc<Mutex<State>>) {
             Some(d) => d - now,
             None => continue,
         };
-        let nom = format!("{}: {}", if tk.is_exam() { i18n::t(lang, "exam") } else { i18n::t(lang, "task") }, tk.title);
+        let nom = format!(
+            "{}: {}",
+            if tk.is_exam() {
+                i18n::t(lang, "exam")
+            } else {
+                i18n::t(lang, "task")
+            },
+            tk.title
+        );
         if l > 0 && l <= 86_400_000 && !tk.d1 {
             tk.d1 = true;
             changed = true;
@@ -136,7 +154,12 @@ pub fn setup_autostart() {
     {
         if let Ok(exe) = std::env::current_exe() {
             if let Some(p) = exe.to_str() {
-                if let Ok(al) = auto_launch::AutoLaunchBuilder::new().set_app_name("Krono Control").set_app_path(p).set_args(&["--hidden"]).build() {
+                if let Ok(al) = auto_launch::AutoLaunchBuilder::new()
+                    .set_app_name("Krono Control")
+                    .set_app_path(p)
+                    .set_args(&["--hidden"])
+                    .build()
+                {
                     let _ = al.enable();
                 }
             }
@@ -145,7 +168,9 @@ pub fn setup_autostart() {
 }
 
 pub fn app_icon_rgba() -> Option<(Vec<u8>, u32, u32)> {
-    let img = image::load_from_memory(include_bytes!("../icons/128x128.png")).ok()?.to_rgba8();
+    let img = image::load_from_memory(include_bytes!("../icons/128x128.png"))
+        .ok()?
+        .to_rgba8();
     let (w, h) = img.dimensions();
     Some((img.into_raw(), w, h))
 }
@@ -171,12 +196,23 @@ pub fn create_tray() -> Option<tray_icon::TrayIcon> {
         }
     }));
     TrayIconEvent::set_event_handler(Some(|e: TrayIconEvent| {
-        if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
+        if let TrayIconEvent::Click {
+            button: MouseButton::Left,
+            button_state: MouseButtonState::Up,
+            ..
+        } = e
+        {
             request_show();
         }
     }));
 
     let (rgba, w, h) = app_icon_rgba()?;
     let icon = Icon::from_rgba(rgba, w, h).ok()?;
-    TrayIconBuilder::new().with_tooltip("Krono Control").with_icon(icon).with_menu(Box::new(menu)).with_menu_on_left_click(false).build().ok()
+    TrayIconBuilder::new()
+        .with_tooltip("Krono Control")
+        .with_icon(icon)
+        .with_menu(Box::new(menu))
+        .with_menu_on_left_click(false)
+        .build()
+        .ok()
 }

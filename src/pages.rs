@@ -2,15 +2,16 @@
 //! (equivale a js/pages/{absences,schedule,tasks,settings}.js)
 
 use crate::app::*;
+use crate::calendar;
 use crate::i18n;
 use crate::model::*;
 use crate::theme::*;
+use crate::updater::{self, UpdateStatus};
 use crate::widgets::*;
 use chrono::{Datelike, Local, Timelike};
 use egui::{
     pos2, vec2, Align, Color32, CornerRadius, FontId, Id, Layout, Rect, Response, Sense, Ui,
 };
-use crate::updater::{self, UpdateStatus};
 
 // ---------------------------------------------------------------------------
 // Utilidades comunes
@@ -388,8 +389,8 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
         });
     }
 
-    // --- historial
-    section_title(ui, false, Some(Icon::Clock), s.t("full_history"), |ui| {
+    // --- calendario de faltas
+    section_title(ui, false, Some(Icon::Clock), s.t("abs_calendar"), |ui| {
         let mut opts = vec![DdOpt::new("", s.t("all"))];
         for m in &s.mods {
             opts.push(DdOpt::with_dot(
@@ -480,7 +481,7 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
         ui.add_space(26.0);
     }
 
-    let mut hist: Vec<&Absence> = s
+    let hist: Vec<&Absence> = s
         .abs
         .iter()
         .filter(|x| v.hist_filter.is_empty() || x.m == v.hist_filter)
@@ -490,69 +491,7 @@ pub fn abs_page(ui: &mut Ui, s: &State, v: &mut View) {
             AbsMode::All => true,
         })
         .collect();
-    hist.sort_by(|a, b| b.date.cmp(&a.date));
-    if hist.is_empty() {
-        empty_msg(ui, s.t("no_records"));
-        return;
-    }
-    let tbl = Table::new(
-        ui,
-        &[
-            W::Px(112.0),
-            W::Px(90.0),
-            W::Px(80.0),
-            W::Px(125.0),
-            W::Flex(1.0),
-            W::Px(90.0),
-        ],
-        0.0,
-    );
-    ui.spacing_mut().item_spacing.y = 0.0;
-    for (i, x) in hist.iter().enumerate() {
-        let o = RowOpts {
-            border: false,
-            ..Default::default()
-        };
-        let id = x.id.clone();
-        table_row(ui, &tbl, &o, ("hist", i), |ui, c| match c {
-            0 => mu_text(ui, &x.date, 14.0),
-            1 => {
-                badge(ui, &x.m, &s.mod_color(&x.m), 14.0);
-            }
-            2 => {
-                label(ui, btxt(format!("{}h", fmt_h(x.h)), 14.0, TX));
-            }
-            3 => {
-                if x.just {
-                    pill(ui, s.t("just_short"), OK, 12.5, Some(Icon::Check));
-                } else {
-                    pill(ui, s.t("unjust_short"), BA, 12.5, Some(Icon::X));
-                }
-            }
-            4 => {
-                ui.add(
-                    egui::Label::new(txt(&x.note, 14.0, MU))
-                        .wrap()
-                        .selectable(false),
-                );
-            }
-            _ => {
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = 2.0;
-                    let r = icon_btn(ui, Icon::Trash, false);
-                    tip(ui, &r, s.t("del_tip"), MU);
-                    if r.clicked() {
-                        v.acts.push(Act::DelAbs(id.clone()));
-                    }
-                    let r = icon_btn(ui, Icon::Edit, true);
-                    tip(ui, &r, s.t("edit"), MU);
-                    if r.clicked() {
-                        v.acts.push(Act::EditAbs(id.clone()));
-                    }
-                });
-            }
-        });
-    }
+    calendar::abs_calendar(ui, s, v, &hist);
 }
 
 // ---------------------------------------------------------------------------
@@ -698,9 +637,9 @@ pub fn sched_page(ui: &mut Ui, s: &State, v: &mut View) {
                                 v.acts.push(Act::DelAbs(ab.id.clone()));
                             }
                             if ab.just {
-                                pill(ui, s.t("st_abs_just"), OK, 12.5, Some(Icon::Check));
+                                pill(ui, s.t("st_abs_just"), JU, 12.5, Some(Icon::Check));
                             } else {
-                                pill(ui, s.t("st_abs"), BA, 12.5, Some(Icon::X));
+                                pill(ui, s.t("st_abs"), OK, 12.5, Some(Icon::X));
                             }
                         } else {
                             if button_c(
@@ -708,7 +647,7 @@ pub fn sched_page(ui: &mut Ui, s: &State, v: &mut View) {
                                 Some(Icon::Check),
                                 s.t("just_short"),
                                 BKind::Ghost,
-                                Some(OK),
+                                Some(JU),
                                 None,
                             )
                             .clicked()
@@ -724,7 +663,7 @@ pub fn sched_page(ui: &mut Ui, s: &State, v: &mut View) {
                                 Some(Icon::X),
                                 s.t("absence_btn"),
                                 BKind::Ghost,
-                                Some(BA),
+                                Some(OK),
                                 None,
                             )
                             .clicked()
@@ -1199,14 +1138,22 @@ pub fn settings_page(ui: &mut Ui, s: &State, v: &mut View) {
                     ))
                     .selectable(false),
                 );
-                if button(ui, Some(Icon::Plus), s.t("update_download_btn"), BKind::Primary).clicked() {
+                if button(
+                    ui,
+                    Some(Icon::Plus),
+                    s.t("update_download_btn"),
+                    BKind::Primary,
+                )
+                .clicked()
+                {
                     v.acts.push(Act::InstallUpdate(version));
                 }
             });
         }
-        UpdateStatus::Downloading { .. } => {
+        UpdateStatus::Downloading { version } => {
             ui.add_space(6.0);
-            mu_text(ui, s.t("update_downloading"), 13.0);
+            let msg = format!("{} v{}", s.t("update_downloading"), version);
+            mu_text(ui, &msg, 13.0);
         }
         UpdateStatus::Installed { version } => {
             ui.add_space(6.0);
@@ -1228,13 +1175,9 @@ pub fn settings_page(ui: &mut Ui, s: &State, v: &mut View) {
         UpdateStatus::Error(msg) => {
             ui.add_space(6.0);
             ui.add(
-                egui::Label::new(txt(
-                    format!("{} {}", s.t("update_error"), msg),
-                    13.0,
-                    BA,
-                ))
-                .wrap()
-                .selectable(false),
+                egui::Label::new(txt(format!("{} {}", s.t("update_error"), msg), 13.0, BA))
+                    .wrap()
+                    .selectable(false),
             );
         }
     }

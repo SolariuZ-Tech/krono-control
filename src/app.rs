@@ -190,6 +190,8 @@ pub struct View {
     pub save_err: bool,
     pub dirty: bool,
     pub update_notified: bool,
+    /// el diálogo abierto son las novedades de esta versión
+    pub notes_open: bool,
 }
 
 impl View {
@@ -238,6 +240,7 @@ impl View {
             save_err: false,
             dirty: false,
             update_notified: false,
+            notes_open: false,
         }
     }
 
@@ -336,8 +339,20 @@ impl eframe::App for App {
         let s: &mut State = &mut guard;
         sync_view(s, &mut self.v);
 
+        // Novedades de la versión: una sola vez, se marcan como vistas al cerrarlas
+        if self.v.alert.is_none() {
+            if self.v.notes_open {
+                self.v.notes_open = false;
+                crate::updater::mark_notes_seen();
+            } else if let Some(notes) = crate::updater::take_release_notes() {
+                let title = format!("{} v{}", s.t("whats_new"), VERSION);
+                show_alert(&mut self.v, s, notes, Some(&title), Icon::Ok);
+                self.v.notes_open = true;
+            }
+        }
+
         // Aviso automático si hay una actualización disponible
-        if !self.v.update_notified {
+        if !self.v.update_notified && self.v.alert.is_none() {
             if let crate::updater::UpdateStatus::Available { version } = crate::updater::status() {
                 self.v.update_notified = true;
                 let msg = format!("{} v{}", s.t("update_available"), version);
@@ -546,7 +561,10 @@ fn dialogs(ctx: &egui::Context, s: &mut State, v: &mut View) {
         paint_icon(ui, icon, r, 20.0, col);
         ui.add_space(6.0);
         label(ui, btxt(&title, 17.0, TX));
-        ui.add(egui::Label::new(txt(&msg, 13.5, MU)).wrap().selectable(false));
+        // con scroll: las novedades de una release pueden ser largas
+        egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+            ui.add(egui::Label::new(txt(&msg, 13.5, MU)).wrap().selectable(false));
+        });
         ui.add_space(12.0);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let danger = icon == Icon::Danger;

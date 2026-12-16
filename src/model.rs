@@ -85,14 +85,19 @@ pub fn parse_local_dt(s: &str) -> Option<NaiveDateTime> {
     NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M")
         .or_else(|_| NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S"))
         .or_else(|_| NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S%.f"))
-        .or_else(|_| NaiveDate::parse_from_str(s, "%Y-%m-%d").map(|d| d.and_hms_opt(0, 0, 0).unwrap()))
+        .or_else(|_| {
+            NaiveDate::parse_from_str(s, "%Y-%m-%d").map(|d| d.and_hms_opt(0, 0, 0).unwrap())
+        })
         .ok()
 }
 
 /// Milisegundos (epoch) de una fecha-hora local "YYYY-MM-DDTHH:MM"
 pub fn due_ms(s: &str) -> Option<i64> {
     let n = parse_local_dt(s)?;
-    Local.from_local_datetime(&n).earliest().map(|d| d.timestamp_millis())
+    Local
+        .from_local_datetime(&n)
+        .earliest()
+        .map(|d| d.timestamp_millis())
 }
 
 pub fn now_ms() -> i64 {
@@ -232,7 +237,11 @@ pub struct Absence {
     pub just: bool,
     #[serde(default, deserialize_with = "de_str")]
     pub note: String,
-    #[serde(default, deserialize_with = "de_opt_str", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "de_opt_str",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub slot: Option<String>,
 }
 
@@ -252,11 +261,23 @@ pub struct Task {
     pub done: bool,
     #[serde(rename = "noteId", default, deserialize_with = "de_str")]
     pub note_id: String,
-    #[serde(default, deserialize_with = "de_bool", skip_serializing_if = "is_false")]
+    #[serde(
+        default,
+        deserialize_with = "de_bool",
+        skip_serializing_if = "is_false"
+    )]
     pub d1: bool,
-    #[serde(default, deserialize_with = "de_bool", skip_serializing_if = "is_false")]
+    #[serde(
+        default,
+        deserialize_with = "de_bool",
+        skip_serializing_if = "is_false"
+    )]
     pub h1: bool,
-    #[serde(default, deserialize_with = "de_bool", skip_serializing_if = "is_false")]
+    #[serde(
+        default,
+        deserialize_with = "de_bool",
+        skip_serializing_if = "is_false"
+    )]
     pub over: bool,
 }
 
@@ -363,7 +384,9 @@ impl State {
     }
 
     pub fn mod_color(&self, code: &str) -> String {
-        self.module(code).map(|m| m.color.clone()).unwrap_or_else(|| DEFAULT_COLOR.to_string())
+        self.module(code)
+            .map(|m| m.color.clone())
+            .unwrap_or_else(|| DEFAULT_COLOR.to_string())
     }
 
     pub fn sched_row(&self, dow: u32) -> &[String] {
@@ -379,7 +402,11 @@ impl State {
         let counts: Vec<f64> = self
             .mods
             .iter()
-            .map(|m| (1..=5).map(|d| self.sched_row(d).iter().filter(|c| **c == m.code).count()).sum::<usize>() as f64)
+            .map(|m| {
+                (1..=5)
+                    .map(|d| self.sched_row(d).iter().filter(|c| **c == m.code).count())
+                    .sum::<usize>() as f64
+            })
             .collect();
         for (m, c) in self.mods.iter_mut().zip(counts) {
             m.c_wk = c;
@@ -393,7 +420,10 @@ impl State {
         let new_slots: Vec<Slot> = order.iter().map(|i| self.slots[*i].clone()).collect();
         for d in 1..=5u32 {
             let old = self.sched.get(&d).cloned().unwrap_or_default();
-            let row: Vec<String> = order.iter().map(|i| old.get(*i).cloned().unwrap_or_default()).collect();
+            let row: Vec<String> = order
+                .iter()
+                .map(|i| old.get(*i).cloned().unwrap_or_default())
+                .collect();
             self.sched.insert(d, row);
         }
         self.slots = new_slots;
@@ -420,11 +450,32 @@ pub fn valid_hex(c: &str) -> bool {
 pub fn default_state(lang: Lang) -> State {
     let d = |k: &str| i18n::t(lang, k).to_string();
     let mods = vec![
-        Module { code: "MOD1".into(), name: d("def_mod1"), c_wk: 3.0, total: None, color: "#3b82f6".into() },
-        Module { code: "MOD2".into(), name: d("def_mod2"), c_wk: 2.0, total: None, color: "#10b981".into() },
-        Module { code: "MOD3".into(), name: d("def_mod3"), c_wk: 2.0, total: None, color: DEFAULT_COLOR.into() },
+        Module {
+            code: "MOD1".into(),
+            name: d("def_mod1"),
+            c_wk: 3.0,
+            total: None,
+            color: "#3b82f6".into(),
+        },
+        Module {
+            code: "MOD2".into(),
+            name: d("def_mod2"),
+            c_wk: 2.0,
+            total: None,
+            color: "#10b981".into(),
+        },
+        Module {
+            code: "MOD3".into(),
+            name: d("def_mod3"),
+            c_wk: 2.0,
+            total: None,
+            color: DEFAULT_COLOR.into(),
+        },
     ];
-    let sl = |a: &str, b: &str| Slot { start: a.into(), end: b.into() };
+    let sl = |a: &str, b: &str| Slot {
+        start: a.into(),
+        end: b.into(),
+    };
     let slots = vec![
         sl("08:00", "09:00"),
         sl("09:00", "10:00"),
@@ -439,7 +490,9 @@ pub fn default_state(lang: Lang) -> State {
     sched.insert(3, row(["MOD2", "", "", "MOD1", ""]));
     sched.insert(4, row(["", "", "MOD3", "", ""]));
     sched.insert(5, row(["", "", "", "", ""]));
-    let tomorrow = (Utc::now() + Duration::days(2)).format("%Y-%m-%dT%H:%M").to_string();
+    let tomorrow = (Utc::now() + Duration::days(2))
+        .format("%Y-%m-%dT%H:%M")
+        .to_string();
     let tasks = vec![Task {
         id: uid(),
         title: d("def_task"),
@@ -471,9 +524,16 @@ pub fn default_state(lang: Lang) -> State {
 
 fn normalize_slot(v: &Value, dur: i32) -> Slot {
     match v {
-        Value::String(s) => Slot { start: s.clone(), end: hhmm(mins(s) + dur) },
+        Value::String(s) => Slot {
+            start: s.clone(),
+            end: hhmm(mins(s) + dur),
+        },
         _ => {
-            let st = v.get("start").map(js_string).filter(|s| !s.is_empty()).unwrap_or_else(|| "08:00".into());
+            let st = v
+                .get("start")
+                .map(js_string)
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| "08:00".into());
             let en = v
                 .get("end")
                 .map(js_string)
@@ -487,7 +547,11 @@ fn normalize_slot(v: &Value, dur: i32) -> Slot {
 /// migrateState de state.js
 pub fn migrate_state(raw: &Value) -> State {
     let lang_code = raw.get("lang").and_then(|v| v.as_str()).unwrap_or("es");
-    let lang = if Lang::is_valid(lang_code) { Lang::from_code(lang_code) } else { Lang::Es };
+    let lang = if Lang::is_valid(lang_code) {
+        Lang::from_code(lang_code)
+    } else {
+        Lang::Es
+    };
     let base = default_state(lang);
 
     let num_or = |v: Option<&Value>, def: f64| -> f64 {
@@ -512,8 +576,17 @@ pub fn migrate_state(raw: &Value) -> State {
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| base.entity_label.clone());
 
-    let prof = |k: &str| raw.get("profile").and_then(|p| p.get(k)).map(js_string).unwrap_or_default();
-    let profile = Profile { center: prof("center"), course: prof("course"), student: prof("student") };
+    let prof = |k: &str| {
+        raw.get("profile")
+            .and_then(|p| p.get(k))
+            .map(js_string)
+            .unwrap_or_default()
+    };
+    let profile = Profile {
+        center: prof("center"),
+        course: prof("course"),
+        student: prof("student"),
+    };
 
     let weeks = num_or(raw.get("weeks"), base.weeks).max(1.0);
     let limit = num_or(raw.get("limit"), base.limit).clamp(1.0, 100.0);
@@ -523,18 +596,35 @@ pub fn migrate_state(raw: &Value) -> State {
         Some(a) => a
             .iter()
             .filter_map(|m| {
-                let cwk_v = if let Some(c) = m.get("cWk") { js_number(c) } else { m.get("wk").map(js_number).unwrap_or(f64::NAN) };
-                let code = m.get("code").map(js_string).unwrap_or_default().trim().to_uppercase();
+                let cwk_v = if let Some(c) = m.get("cWk") {
+                    js_number(c)
+                } else {
+                    m.get("wk").map(js_number).unwrap_or(f64::NAN)
+                };
+                let code = m
+                    .get("code")
+                    .map(js_string)
+                    .unwrap_or_default()
+                    .trim()
+                    .to_uppercase();
                 let mut name = m.get("name").map(js_string).unwrap_or_default();
                 if name.is_empty() {
-                    name = if code.is_empty() { entity_sing.clone() } else { code.clone() };
+                    name = if code.is_empty() {
+                        entity_sing.clone()
+                    } else {
+                        code.clone()
+                    };
                 }
                 let total = match m.get("total") {
                     None | Some(Value::Null) => None,
                     Some(Value::String(s)) if s.is_empty() => None,
                     Some(t) => {
                         let n = js_number(t);
-                        if n.is_nan() { None } else { Some(n.max(0.5)) }
+                        if n.is_nan() {
+                            None
+                        } else {
+                            Some(n.max(0.5))
+                        }
                     }
                 };
                 let color = m
@@ -546,7 +636,17 @@ pub fn migrate_state(raw: &Value) -> State {
                 if code.is_empty() {
                     return None;
                 }
-                Some(Module { code, name, c_wk: if cwk_v.is_finite() { cwk_v.max(0.0) } else { 0.0 }, total, color })
+                Some(Module {
+                    code,
+                    name,
+                    c_wk: if cwk_v.is_finite() {
+                        cwk_v.max(0.0)
+                    } else {
+                        0.0
+                    },
+                    total,
+                    color,
+                })
             })
             .collect(),
         None => base.mods.clone(),
@@ -557,22 +657,38 @@ pub fn migrate_state(raw: &Value) -> State {
     let mut sched = BTreeMap::new();
     for d in 1..=5u32 {
         let src: Option<Vec<String>> = match raw_sched {
-            Some(o) => o.get(d.to_string()).and_then(|v| v.as_array()).map(|a| a.iter().map(js_string).collect()),
+            Some(o) => o
+                .get(d.to_string())
+                .and_then(|v| v.as_array())
+                .map(|a| a.iter().map(js_string).collect()),
             None => base.sched.get(&d).cloned(),
         };
         let row = src.unwrap_or_default();
-        sched.insert(d, (0..len).map(|i| row.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>());
+        sched.insert(
+            d,
+            (0..len)
+                .map(|i| row.get(i).cloned().unwrap_or_default())
+                .collect::<Vec<_>>(),
+        );
     }
 
     let abs: Vec<Absence> = raw
         .get("abs")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|x| serde_json::from_value(x.clone()).ok()).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| serde_json::from_value(x.clone()).ok())
+                .collect()
+        })
         .unwrap_or_default();
     let tasks: Vec<Task> = raw
         .get("tasks")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|x| serde_json::from_value(x.clone()).ok()).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| serde_json::from_value(x.clone()).ok())
+                .collect()
+        })
         .unwrap_or_default();
 
     let now = now_iso();
@@ -585,18 +701,34 @@ pub fn migrate_state(raw: &Value) -> State {
                     let g = |k: &str| n.get(k).map(js_string).unwrap_or_default();
                     let id = {
                         let i = g("id");
-                        if i.is_empty() { uid() } else { i }
+                        if i.is_empty() {
+                            uid()
+                        } else {
+                            i
+                        }
                     };
                     let m = g("m");
-                    let m = if mods.iter().any(|x| x.code == m) { m } else { String::new() };
+                    let m = if mods.iter().any(|x| x.code == m) {
+                        m
+                    } else {
+                        String::new()
+                    };
                     let color = g("color");
                     let created = {
                         let c = g("created");
-                        if c.is_empty() { now.clone() } else { c }
+                        if c.is_empty() {
+                            now.clone()
+                        } else {
+                            c
+                        }
                     };
                     let updated = {
                         let u = g("updated");
-                        if u.is_empty() { created.clone() } else { u }
+                        if u.is_empty() {
+                            created.clone()
+                        } else {
+                            u
+                        }
                     };
                     Note {
                         id,
@@ -604,7 +736,11 @@ pub fn migrate_state(raw: &Value) -> State {
                         task_id: g("taskId"),
                         title: g("title"),
                         text: g("text"),
-                        color: if is_note_color(&color) { color } else { "amarillo".into() },
+                        color: if is_note_color(&color) {
+                            color
+                        } else {
+                            "amarillo".into()
+                        },
                         pin: n.get("pin").map(js_truthy).unwrap_or(false),
                         created,
                         updated,
@@ -755,7 +891,13 @@ mod tests {
         assert_eq!(s.mods[0].code, "M01");
         assert_eq!(s.mods[1].c_wk, 2.0);
         assert_eq!(s.mods[1].color, DEFAULT_COLOR);
-        assert_eq!(s.slots[0], Slot { start: "08:00".into(), end: "09:00".into() });
+        assert_eq!(
+            s.slots[0],
+            Slot {
+                start: "08:00".into(),
+                end: "09:00".into()
+            }
+        );
         assert_eq!(s.sched[&1], vec!["M01", "M02"]);
         assert_eq!(s.sched[&2], vec!["M01", ""]);
         assert_eq!(s.sched[&5], vec!["", ""]);

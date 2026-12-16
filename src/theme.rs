@@ -53,7 +53,12 @@ pub fn color_to_hex(c: Color32) -> String {
 
 pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     let l = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
-    Color32::from_rgba_unmultiplied(l(a.r(), b.r()), l(a.g(), b.g()), l(a.b(), b.b()), l(a.a(), b.a()))
+    Color32::from_rgba_unmultiplied(
+        l(a.r(), b.r()),
+        l(a.g(), b.g()),
+        l(a.b(), b.b()),
+        l(a.a(), b.a()),
+    )
 }
 
 /// Color con alfa (0..1) para componer sobre cualquier fondo
@@ -75,7 +80,9 @@ pub fn txt(s: impl Into<String>, size: f32, color: Color32) -> egui::RichText {
 }
 
 pub fn btxt(s: impl Into<String>, size: f32, color: Color32) -> egui::RichText {
-    egui::RichText::new(s.into()).font(FontId::new(size, bold_family())).color(color)
+    egui::RichText::new(s.into())
+        .font(FontId::new(size, bold_family()))
+        .color(color)
 }
 
 // ---------------------------------------------------------------------------
@@ -104,23 +111,35 @@ pub fn setup_fonts(ctx: &egui::Context) {
     let emoji = read_first(&[r"C:\Windows\Fonts\seguiemj.ttf"]);
     let symbols = read_first(&[r"C:\Windows\Fonts\seguisym.ttf"]);
 
-    let mut prop: Vec<String> = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    let mut prop: Vec<String> = fonts
+        .families
+        .get(&FontFamily::Proportional)
+        .cloned()
+        .unwrap_or_default();
     let mut bold_list: Vec<String> = Vec::new();
 
     if let Some(d) = regular {
-        fonts.font_data.insert("sys-regular".into(), Arc::new(FontData::from_owned(d)));
+        fonts
+            .font_data
+            .insert("sys-regular".into(), Arc::new(FontData::from_owned(d)));
         prop.insert(0, "sys-regular".into());
     }
     if let Some(d) = bold {
-        fonts.font_data.insert("sys-bold".into(), Arc::new(FontData::from_owned(d)));
+        fonts
+            .font_data
+            .insert("sys-bold".into(), Arc::new(FontData::from_owned(d)));
         bold_list.push("sys-bold".into());
     }
     if let Some(d) = symbols {
-        fonts.font_data.insert("sys-symbols".into(), Arc::new(FontData::from_owned(d)));
+        fonts
+            .font_data
+            .insert("sys-symbols".into(), Arc::new(FontData::from_owned(d)));
         prop.push("sys-symbols".into());
     }
     if let Some(d) = emoji {
-        fonts.font_data.insert("sys-emoji".into(), Arc::new(FontData::from_owned(d)));
+        fonts
+            .font_data
+            .insert("sys-emoji".into(), Arc::new(FontData::from_owned(d)));
         prop.push("sys-emoji".into());
     }
     bold_list.extend(prop.iter().cloned());
@@ -143,11 +162,21 @@ pub fn setup_style(ctx: &egui::Context) {
     style.spacing.scroll.foreground_color = false;
 
     use egui::TextStyle::*;
-    style.text_styles.insert(Body, FontId::new(14.0, FontFamily::Proportional));
-    style.text_styles.insert(Button, FontId::new(14.0, FontFamily::Proportional));
-    style.text_styles.insert(Small, FontId::new(12.0, FontFamily::Proportional));
-    style.text_styles.insert(Heading, FontId::new(16.0, bold_family()));
-    style.text_styles.insert(Monospace, FontId::new(13.0, FontFamily::Monospace));
+    style
+        .text_styles
+        .insert(Body, FontId::new(14.0, FontFamily::Proportional));
+    style
+        .text_styles
+        .insert(Button, FontId::new(14.0, FontFamily::Proportional));
+    style
+        .text_styles
+        .insert(Small, FontId::new(12.0, FontFamily::Proportional));
+    style
+        .text_styles
+        .insert(Heading, FontId::new(16.0, bold_family()));
+    style
+        .text_styles
+        .insert(Monospace, FontId::new(13.0, FontFamily::Monospace));
 
     let v = &mut style.visuals;
     v.dark_mode = true;
@@ -164,7 +193,12 @@ pub fn setup_style(ctx: &egui::Context) {
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, border());
     v.widgets.noninteractive.bg_fill = Color32::TRANSPARENT;
     v.widgets.noninteractive.weak_bg_fill = Color32::TRANSPARENT;
-    for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+    for w in [
+        &mut v.widgets.inactive,
+        &mut v.widgets.hovered,
+        &mut v.widgets.active,
+        &mut v.widgets.open,
+    ] {
         w.fg_stroke = Stroke::new(1.0, TX);
         w.bg_stroke = Stroke::NONE;
         w.corner_radius = egui::CornerRadius::same(9);
@@ -214,27 +248,55 @@ pub enum Icon {
 impl Icon {
     fn inner(self) -> &'static str {
         match self {
-            Icon::Trash => r#"<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>"#,
+            Icon::Trash => {
+                r#"<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>"#
+            }
             Icon::Check => r#"<polyline points="20 6 9 17 4 12"/>"#,
-            Icon::X => r#"<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>"#,
-            Icon::Clock => r#"<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>"#,
-            Icon::Warn => r#"<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>"#,
-            Icon::Danger => r#"<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>"#,
-            Icon::Ok => r#"<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>"#,
-            Icon::Edit => r#"<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>"#,
-            Icon::Pin | Icon::PinFilled => r#"<path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>"#,
+            Icon::X => {
+                r#"<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>"#
+            }
+            Icon::Clock => {
+                r#"<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>"#
+            }
+            Icon::Warn => {
+                r#"<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>"#
+            }
+            Icon::Danger => {
+                r#"<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>"#
+            }
+            Icon::Ok => {
+                r#"<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>"#
+            }
+            Icon::Edit => {
+                r#"<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>"#
+            }
+            Icon::Pin | Icon::PinFilled => {
+                r#"<path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>"#
+            }
             Icon::Chev => r#"<polyline points="6 9 12 15 18 9"/>"#,
             Icon::ChevUp => r#"<polyline points="18 15 12 9 6 15"/>"#,
-            Icon::Cal => r#"<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>"#,
+            Icon::Cal => {
+                r#"<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>"#
+            }
             Icon::Left => r#"<polyline points="15 18 9 12 15 6"/>"#,
             Icon::Right => r#"<polyline points="9 18 15 12 9 6"/>"#,
-            Icon::Plus => r#"<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>"#,
+            Icon::Plus => {
+                r#"<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>"#
+            }
             Icon::Minus => r#"<line x1="5" y1="12" x2="19" y2="12"/>"#,
             Icon::NavAbs => r#"<path d="M18 20V10M12 20V4M6 20v-6"/>"#,
-            Icon::NavTasks => r#"<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>"#,
-            Icon::NavNotes => r#"<path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>"#,
-            Icon::NavSettings => r#"<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>"#,
-            Icon::Grid => r#"<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>"#,
+            Icon::NavTasks => {
+                r#"<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>"#
+            }
+            Icon::NavNotes => {
+                r#"<path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>"#
+            }
+            Icon::NavSettings => {
+                r#"<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>"#
+            }
+            Icon::Grid => {
+                r#"<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>"#
+            }
         }
     }
 }
@@ -255,7 +317,10 @@ fn icon_source(icon: Icon, c: Color32) -> egui::ImageSource<'static> {
         );
         (format!("bytes://krono-{:?}-{}.svg", icon, hex.trim_start_matches('#')), Arc::from(svg.into_bytes().into_boxed_slice()))
     });
-    egui::ImageSource::Bytes { uri: uri.clone().into(), bytes: egui::load::Bytes::Shared(bytes.clone()) }
+    egui::ImageSource::Bytes {
+        uri: uri.clone().into(),
+        bytes: egui::load::Bytes::Shared(bytes.clone()),
+    }
 }
 
 /// Dibuja un icono centrado en `rect` con lado `size`.
