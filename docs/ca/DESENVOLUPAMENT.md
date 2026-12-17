@@ -154,3 +154,10 @@ El repositori inclou una llicència MIT. Llegeix el fitxer `LICENSE` i conserva 
 - [ ] Textos visibles actualitzats en EN/ES/CA.
 - [ ] Guia i captures actualitzades.
 - [ ] No s'hi han inclòs secrets, dades personals ni fitxers generats.
+
+## 12. Publicar una versió
+
+1. Puja `version` als **dos** llocs de `Cargo.toml`.
+2. Executa `cargo test` i després `cargo packager --release` (compila abans d’empaquetar).
+3. Crea a GitHub una release amb el tag `vX.Y.Z`; la descripció es mostra als usuaris en actualitzar.
+4. Puja `dist/krono-control_X.Y.Z_x64-setup.exe`. L’actualitzador necessita un fitxer acabat en `-setup.exe`.

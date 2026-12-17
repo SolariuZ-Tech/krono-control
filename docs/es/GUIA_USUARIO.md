@@ -6,7 +6,7 @@
 
 Krono Control es una aplicación de escritorio para estudiantes. Reúne el control de faltas, el horario diario y semanal, las tareas y los exámenes, y las notas tipo post-it. Funciona sin conexión y guarda la información en tu propio ordenador.
 
-![Ventana principal de Krono Control](../assets/screenshots/overview.png)
+![Ventana principal de Krono Control](../assets/screenshots/es/overview.png)
 
 ## 2. Primer inicio y configuración
 
@@ -19,7 +19,7 @@ Krono Control es una aplicación de escritorio para estudiantes. Reúne el contr
 7. Añade tus asignaturas: código, nombre, clases por semana, horas totales opcionales y color.
 8. Crea el horario de lunes a viernes añadiendo franjas horarias y asignando una asignatura a cada una.
 
-![Configuración inicial](../assets/screenshots/settings.png)
+![Configuración inicial](../assets/screenshots/es/settings.png)
 
 Si dejas vacías las horas totales de una asignatura (Auto), la aplicación las calcula mediante clases por semana × semanas del curso × duración de clase. El número de clases semanales se actualiza según el horario que crees.
 
@@ -27,7 +27,7 @@ Si dejas vacías las horas totales de una asignatura (Auto), la aplicación las 
 
 La sección Faltas muestra las horas faltadas, el porcentaje consumido, una barra de progreso y el margen restante para cada asignatura. Una fila GLOBAL muestra el total conjunto.
 
-![Resumen de faltas](../assets/screenshots/attendance.png)
+![Resumen de faltas](../assets/screenshots/es/attendance.png)
 
 Los colores indican cuánto margen has consumido:
 - Verde/azul: menos de la mitad del margen.
@@ -43,7 +43,7 @@ Para añadir una falta:
 4. Marca **Justif.** si corresponde.
 5. Añade una nota opcional y pulsa **Añadir**.
 
-El historial completo se puede filtrar por asignatura. Utiliza el control de edición para modificar una falta y el de eliminación para borrarla.
+Debajo del formulario, el **calendario de faltas** muestra los meses con faltas, agrupados por año. Pasa el ratón por un día marcado para ver el resumen, o haz clic para editar o borrar. Azul es justificada, verde es injustificada y un día partido tiene ambas. También puedes filtrarlo por asignatura.
 
 ## 4. Horario
 
@@ -51,7 +51,7 @@ El historial completo se puede filtrar por asignatura. Utiliza el control de edi
 
 La vista Hoy muestra las clases del día y su estado: cuándo empiezan, si están en curso y cuándo han terminado.
 
-![Horario de hoy](../assets/screenshots/timetable-today.png)
+![Horario de hoy](../assets/screenshots/es/timetable-today.png)
 
 Junto a cada clase:
 - **Falta** registra una falta injustificada de esa clase.
@@ -64,13 +64,13 @@ Las tareas y los exámenes que vencen hoy aparecen debajo de la asignatura como 
 
 La vista Semana muestra el horario de lunes a viernes, las fechas, resalta el día actual y muestra las tareas asociadas a cada día.
 
-![Horario semanal](../assets/screenshots/timetable-week.png)
+![Horario semanal](../assets/screenshots/es/timetable-week.png)
 
 ## 5. Tareas y exámenes
 
 Escribe un título, selecciona una asignatura, elige el tipo (Tarea o Examen), vincula una nota si quieres, indica la fecha y hora límite y pulsa **Añadir**.
 
-![Tareas y exámenes](../assets/screenshots/tasks.png)
+![Tareas y exámenes](../assets/screenshots/es/tasks.png)
 
 - Pulsa el círculo para marcar un elemento como completado. Los elementos completados pasan al final y aparecen atenuados.
 - La etiqueta de estado indica el tiempo restante: verde (más de 24 horas), naranja (menos de 24 horas) y rojo (vencida).
@@ -80,7 +80,7 @@ Escribe un título, selecciona una asignatura, elige el tipo (Tarea o Examen), v
 
 Filtra las notas por asignatura o selecciona **General** y pulsa **Nueva nota**. Puedes elegir un color, fijar una nota arriba y vincularla a una tarea.
 
-![Notas](../assets/screenshots/notes.png)
+![Notas](../assets/screenshots/es/notes.png)
 
 Pulsa una nota para abrirla en una vista ampliada. Las notas largas se recortan en la tarjeta, pero se muestran completas en la vista ampliada.
 
@@ -102,13 +102,13 @@ Pulsa una nota para abrirla en una vista ampliada. Las notas largas se recortan 
 
 Ajustes contiene la configuración inicial y otras opciones.
 
-![Ajustes](../assets/screenshots/settings.png)
+![Ajustes](../assets/screenshots/es/settings.png)
 
 - **Exportar plantilla:** guarda un archivo `.json` con los ajustes, las asignaturas y el horario. No incluye faltas, tareas ni notas. Sirve para compartir un horario.
 - **Importar plantilla:** carga un archivo `.json` y **reemplaza los datos actuales incluidos en la plantilla**. Haz una copia de seguridad antes.
 - **Vaciar horario:** deja vacías las franjas horarias, pero conserva las asignaturas y las faltas.
 
-![Importación y exportación de plantillas](../assets/screenshots/templates.png)
+![Importación y exportación de plantillas](../assets/screenshots/es/templates.png)
 
 ## 8. Segundo plano y notificaciones (Windows)
 
@@ -117,6 +117,12 @@ En Windows, cerrar la ventana principal oculta la aplicación en la bandeja del 
 Solo se permite una instancia. Si vuelves a abrir la aplicación mientras ya está ejecutándose, se mostrará la ventana existente.
 
 La aplicación puede iniciarse con Windows en segundo plano. Las notificaciones de tareas se envían cuando falta menos de un día, menos de una hora y cuando el plazo vence. Pueden funcionar aunque la ventana principal esté oculta.
+
+### Actualizaciones
+
+Abre **Ajustes → Buscar actualizaciones** y pulsa **Descargar e instalar** e **Instalar y reiniciar**. Tras actualizar se muestran una vez las novedades. Desde la 1.2.0 o anteriores, instala la versión nueva a mano.
+
+En ventanas estrechas el menú lateral muestra solo iconos.
 
 ## 9. Tus datos y copias de seguridad
 
@@ -146,7 +152,7 @@ El formato es compatible con la versión anterior basada en Tauri, por lo que qu
 No. Los cambios se guardan automáticamente.
 
 **¿Necesita conexión a internet?**  
-No, para el uso normal.
+No. Solo se usa para buscar actualizaciones y sus novedades.
 
 **¿Puedo cambiar el nombre “Módulos” o “Asignaturas”?**  
 Sí. Cambia la etiqueta de las asignaturas en Ajustes.

@@ -154,3 +154,10 @@ El repositorio incluye una licencia MIT. Lee el archivo `LICENSE` y conserva los
 - [ ] Textos visibles actualizados en EN/ES/CA.
 - [ ] Guía y capturas actualizadas.
 - [ ] No se han incluido secretos, datos personales ni archivos generados.
+
+## 12. Publicar una versión
+
+1. Sube `version` en los **dos** sitios de `Cargo.toml`.
+2. Ejecuta `cargo test` y después `cargo packager --release` (compila antes de empaquetar).
+3. Crea en GitHub una release con el tag `vX.Y.Z`; su descripción se muestra a los usuarios al actualizar.
+4. Sube `dist/krono-control_X.Y.Z_x64-setup.exe`. El actualizador necesita un archivo acabado en `-setup.exe`.

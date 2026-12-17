@@ -154,3 +154,10 @@ The repository includes an MIT license. Read the repository's `LICENSE` file and
 - [ ] EN/ES/CA user-facing text updated.
 - [ ] User guide and screenshots updated.
 - [ ] No secrets, personal data or build artifacts committed.
+
+## 12. Publishing a release
+
+1. Raise `version` in **both** places in `Cargo.toml`.
+2. Run `cargo test`, then `cargo packager --release` (it compiles first).
+3. Create a GitHub release tagged `vX.Y.Z`; its description is shown to users after updating.
+4. Upload `dist/krono-control_X.Y.Z_x64-setup.exe`. The updater needs a file ending in `-setup.exe`.

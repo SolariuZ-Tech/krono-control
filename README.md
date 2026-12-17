@@ -1,104 +1,102 @@
-# Krono Control
+<p align="center">
+  <img src="docs/assets/krono-logo.png" alt="Krono Control" width="110">
+</p>
 
-> A desktop app for students to manage attendance, class schedules, assignments, exams and notes — offline, with data stored on your own computer.
+<h1 align="center">Krono Control</h1>
+
+<p align="center"><strong>Know exactly how many classes you can still miss.</strong><br>Absences, timetable, assignments, exams and notes in one desktop app.</p>
 
 <p align="center">
-  <img src="docs/assets/krono-logo.png" alt="Krono Control logo" width="160">
+  <a href="https://github.com/SolariuZ-Tech/krono-control/releases/latest"><img alt="Download" src="https://img.shields.io/badge/⬇_Download_for_Windows-60a5fa?style=for-the-badge"></a>
 </p>
 
 <p align="center">
-  [English](README.md) · [Español](README.es.md) · [Català](README.ca.md)
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-x64-blue">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-egui-orange">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-informational">
 </p>
 
-<p align="center">
-  ![Platform](https://img.shields.io/badge/platform-Windows-blue)
-  ![Language](https://img.shields.io/badge/languages-EN%20%7C%20ES%20%7C%20CA-brightgreen)
-  ![License](https://img.shields.io/badge/license-MIT-informational)
-  ![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange)
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.ca.md">Català</a></p>
 
-## What is Krono Control?
+<p align="center"><img src="docs/assets/screenshots/en/overview.png" alt="Krono Control" width="900"></p>
 
-Krono Control brings the everyday tools a student needs into one desktop application. It is built with Rust and egui/eframe. It does not require a browser or Node.js runtime, and normal use does not require an internet connection.
+## Why Krono Control?
 
-## Screenshots
+Stop counting absences in your head and chasing deadlines across chats and notebooks.
 
-> Add your own screenshots to `docs/assets/` and update the paths below. Recommended format: PNG or WebP. Use short, descriptive, lowercase file names.
-
-| Overview | Attendance |
+| | |
 |---|---|
-| ![Main window](docs/assets/screenshots/overview.png) | ![Attendance overview](docs/assets/screenshots/attendance.png) |
-| **Main application window** | **Absence totals and remaining allowance** |
+| 📊 **Absences** | Percentage, progress bar and remaining hours per subject |
+| 📅 **Calendar** | Every absence on its day, grouped by month and year |
+| 🕐 **Timetable** | Record an absence in one click |
+| ✅ **Tasks & exams** | Countdown and Windows reminders |
+| 🗒️ **Notes** | Coloured sticky notes you can pin and link |
+| 🔄 **Updates** | Install new versions from inside the app |
 
-| Timetable — today | Weekly timetable |
-|---|---|
-| ![Today view](docs/assets/screenshots/timetable-today.png) | ![Week view](docs/assets/screenshots/timetable-week.png) |
+## A quick tour
 
-| Tasks and exams | Notes |
-|---|---|
-| ![Tasks](docs/assets/screenshots/tasks.png) | ![Notes](docs/assets/screenshots/notes.png) |
+### Absence calendar
 
-| Settings | Template import/export |
-|---|---|
-| ![Settings](docs/assets/screenshots/settings.png) | ![Templates](docs/assets/screenshots/templates.png) |
+Click a marked day to see, edit or delete it. Blue means excused, green means unexcused.
 
-## Main features
+<p align="center"><img src="docs/assets/screenshots/en/attendance.png" alt="Absence calendar" width="850"></p>
 
-- Attendance tracking by subject, with totals, percentages, progress indicators and remaining allowance.
-- Daily and weekly timetable.
-- One-click recording of justified and unjustified absences from today's timetable.
-- Assignments and exams with due dates and reminder notifications.
-- Sticky-note style notes, formatting, pinning and optional links to tasks.
-- Spanish, English and Catalan interface.
-- Schedule-template import and export.
-- Windows system-tray behaviour, single-instance handling and startup integration.
+### Today
 
-## Download
+Your classes, how long until each one starts, and one-click buttons.
 
-Download the installer or portable executable from **[GitHub Releases](https://github.com/SolariuZ-Tech/krono-control/releases)**.
+<p align="center"><img src="docs/assets/screenshots/en/timetable-today.png" alt="Today" width="850"></p>
 
-- `krono-control_..._x64-setup.exe` — installer (recommended).
-- `Krono-Control-portable.exe` — portable executable, no installation required.
+### Week
 
-## User documentation
+The whole week, colour-coded by subject.
 
-- [English user guide](docs/en/USER_GUIDE.md)
-- [Guía de usuario en español](docs/es/GUIA_USUARIO.md)
-- [Guia d'usuari en català](docs/ca/GUIA_USUARI.md)
+<p align="center"><img src="docs/assets/screenshots/en/timetable-week.png" alt="Week" width="850"></p>
 
-## Development
+### Tasks and exams
 
-The project uses Rust 2021.
+What is due and how much time is left.
+
+<p align="center"><img src="docs/assets/screenshots/en/tasks.png" alt="Tasks and exams" width="850"></p>
+
+### Notes
+
+Ideas and reminders, organised by subject.
+
+<p align="center"><img src="docs/assets/screenshots/en/notes.png" alt="Notes" width="850"></p>
+
+### Settings
+
+Subjects, limit, language and shareable presets.
+
+<p align="center"><img src="docs/assets/screenshots/en/settings.png" alt="Settings" width="850"></p>
+
+## Install
+
+1. Open the [latest release](https://github.com/SolariuZ-Tech/krono-control/releases/latest).
+2. Download `krono-control_X.Y.Z_x64-setup.exe` and run it.
+
+Later versions can be installed from **Settings → Check for updates**. If you have 1.2.0 or older, install the new version by hand once.
+
+## Your data
+
+Everything is saved locally in `krono_data.json`. No account is needed. The app only goes online to check GitHub for updates and release notes.
+
+## Documentation
+
+- [User guide](docs/en/USER_GUIDE.md)
+- [Development guide](docs/en/DEVELOPMENT.md)
+
+## Build from source
 
 ```bash
 git clone https://github.com/SolariuZ-Tech/krono-control.git
 cd krono-control
-cargo build --release
-```
-
-The Windows release executable is generated at `target/release/krono-control.exe`.
-
-To create the Windows installer:
-
-```bash
-cargo install cargo-packager --locked
 cargo packager --release
 ```
 
-See [Development guide](docs/en/DEVELOPMENT.md) for more information.
+Requires Rust and `cargo install cargo-packager --locked`. The installer is created in `dist/`.
 
-## Data and privacy
+---
 
-Your data is saved locally in `krono_data.json` next to the executable. If that directory is not writable, the application uses `%APPDATA%\com.krono.control` on Windows.
-
-The application saves changes automatically. Back up `krono_data.json` regularly. Do not share this file publicly if it contains personal information.
-
-## License
-
-Krono Control is distributed under the MIT License. See [LICENSE](LICENSE).
-
-## Project links
-
-- [Source code](https://github.com/SolariuZ-Tech/krono-control)
-- [Releases and downloads](https://github.com/SolariuZ-Tech/krono-control/releases)
-- [Issues and bug reports](https://github.com/SolariuZ-Tech/krono-control/issues)
+MIT License. [LICENSE](LICENSE) · [Releases](https://github.com/SolariuZ-Tech/krono-control/releases) · [Issues](https://github.com/SolariuZ-Tech/krono-control/issues)

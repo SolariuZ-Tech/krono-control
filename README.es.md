@@ -1,104 +1,102 @@
-# Krono Control
+<p align="center">
+  <img src="docs/assets/krono-logo.png" alt="Krono Control" width="110">
+</p>
 
-> Aplicación de escritorio para estudiantes: gestiona faltas, horarios, tareas, exámenes y notas sin conexión y con los datos guardados en tu propio ordenador.
+<h1 align="center">Krono Control</h1>
+
+<p align="center"><strong>Sàpigues exactament quantes faltes et queden.</strong><br>Faltes, horari, tasques, exàmens i notes en una sola aplicació d’escriptori.</p>
 
 <p align="center">
-  <img src="docs/assets/krono-logo.png" alt="Logotipo de Krono Control" width="160">
+  <a href="https://github.com/SolariuZ-Tech/krono-control/releases/latest"><img alt="Descarregar" src="https://img.shields.io/badge/⬇_Descarregar_per_a_Windows-60a5fa?style=for-the-badge"></a>
 </p>
 
 <p align="center">
-  [English](README.md) · [Español](README.es.md) · [Català](README.ca.md)
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-x64-blue">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-egui-orange">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-informational">
 </p>
 
-<p align="center">
-  ![Plataforma](https://img.shields.io/badge/plataforma-Windows-blue)
-  ![Idiomas](https://img.shields.io/badge/idiomas-EN%20%7C%20ES%20%7C%20CA-brightgreen)
-  ![Licencia](https://img.shields.io/badge/licencia-MIT-informational)
-  ![Rust](https://img.shields.io/badge/desarrollado%20con-Rust-orange)
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.ca.md">Català</a></p>
 
-## ¿Qué es Krono Control?
+<p align="center"><img src="docs/assets/screenshots/ca/overview.png" alt="Krono Control" width="900"></p>
 
-Krono Control reúne en una aplicación de escritorio las herramientas habituales de organización académica. Está desarrollado con Rust y egui/eframe. No necesita navegador ni Node.js y su uso normal no requiere conexión a internet.
+## Per què Krono Control?
 
-## Capturas de pantalla
+Deixa de comptar faltes de memòria i de buscar dates entre xats i llibretes.
 
-> Añade tus propias capturas a `docs/assets/` y actualiza las rutas siguientes. Se recomienda PNG o WebP y nombres cortos, descriptivos y en minúsculas.
-
-| Vista general | Control de faltas |
+| | |
 |---|---|
-| ![Ventana principal](docs/assets/screenshots/overview.png) | ![Resumen de faltas](docs/assets/screenshots/attendance.png) |
-| **Ventana principal** | **Totales de ausencias y margen disponible** |
+| 📊 **Faltes** | Percentatge, barra de progrés i hores que et queden per mòdul |
+| 📅 **Calendari** | Cada falta al seu dia, per mesos i anys |
+| 🕐 **Horari** | Apunta una falta amb un clic |
+| ✅ **Tasques i exàmens** | Compte enrere i avisos a Windows |
+| 🗒️ **Notes** | Post-its de colors que pots fixar i vincular |
+| 🔄 **Actualitzacions** | Instal·la versions noves des de l’app |
 
-| Horario de hoy | Horario semanal |
-|---|---|
-| ![Vista de hoy](docs/assets/screenshots/timetable-today.png) | ![Vista semanal](docs/assets/screenshots/timetable-week.png) |
+## Una ullada
 
-| Tareas y exámenes | Notas |
-|---|---|
-| ![Tareas](docs/assets/screenshots/tasks.png) | ![Notas](docs/assets/screenshots/notes.png) |
+### Calendari de faltes
 
-| Ajustes | Importación y exportación de plantillas |
-|---|---|
-| ![Ajustes](docs/assets/screenshots/settings.png) | ![Plantillas](docs/assets/screenshots/templates.png) |
+Fes clic en un dia marcat per veure’l, editar-lo o esborrar-lo. Blau és justificada i verd, injustificada.
 
-## Funciones principales
+<p align="center"><img src="docs/assets/screenshots/ca/attendance.png" alt="Calendari de faltes" width="850"></p>
 
-- Control de faltas por asignatura, con totales, porcentajes, indicadores y margen restante.
-- Horario diario y semanal.
-- Registro con un clic de faltas justificadas e injustificadas desde el horario de hoy.
-- Tareas y exámenes con fechas límite y notificaciones.
-- Notas tipo post-it, formato de texto, notas fijadas y vínculos opcionales con tareas.
-- Interfaz en español, inglés y catalán.
-- Importación y exportación de plantillas de horario.
-- Bandeja del sistema, instancia única e integración con el inicio de Windows.
+### Avui
 
-## Descargar
+Les teves classes, quant falta per a cadascuna i botons d’un clic.
 
-Descarga el instalador o el ejecutable portable desde **[GitHub Releases](https://github.com/SolariuZ-Tech/krono-control/releases)**.
+<p align="center"><img src="docs/assets/screenshots/ca/timetable-today.png" alt="Avui" width="850"></p>
 
-- `krono-control_..._x64-setup.exe` — instalador (recomendado).
-- `Krono-Control-portable.exe` — ejecutable portable, sin instalación.
+### Setmana
 
-## Documentación de usuario
+La setmana sencera, amb un color per mòdul.
 
-- [User guide in English](docs/en/USER_GUIDE.md)
-- [Guía de usuario en español](docs/es/GUIA_USUARIO.md)
-- [Guia d'usuari en català](docs/ca/GUIA_USUARI.md)
+<p align="center"><img src="docs/assets/screenshots/ca/timetable-week.png" alt="Setmana" width="850"></p>
 
-## Desarrollo
+### Tasques i exàmens
 
-El proyecto utiliza Rust 2021.
+Què has d’entregar i quant de temps queda.
+
+<p align="center"><img src="docs/assets/screenshots/ca/tasks.png" alt="Tasques i exàmens" width="850"></p>
+
+### Notes
+
+Idees i recordatoris ordenats per mòdul.
+
+<p align="center"><img src="docs/assets/screenshots/ca/notes.png" alt="Notes" width="850"></p>
+
+### Ajustos
+
+Mòduls, límit, idioma i plantilles per compartir.
+
+<p align="center"><img src="docs/assets/screenshots/ca/settings.png" alt="Ajustos" width="850"></p>
+
+## Instal·lació
+
+1. Obre l’[última release](https://github.com/SolariuZ-Tech/krono-control/releases/latest).
+2. Descarrega `krono-control_X.Y.Z_x64-setup.exe` i executa’l.
+
+Les versions següents s’instal·len des d’**Ajustos → Cercar actualitzacions**. Si tens la 1.2.0 o una anterior, instal·la la nova a mà una vegada.
+
+## Les teves dades
+
+Tot es desa al teu ordinador, a `krono_data.json`. No cal cap compte. L’app només es connecta a GitHub per buscar actualitzacions i les seves novetats.
+
+## Documentació
+
+- [Guia d’usuari](docs/ca/GUIA_USUARI.md)
+- [Guia de desenvolupament](docs/ca/DESENVOLUPAMENT.md)
+
+## Compilar des del codi
 
 ```bash
 git clone https://github.com/SolariuZ-Tech/krono-control.git
 cd krono-control
-cargo build --release
-```
-
-En Windows, el ejecutable release se genera en `target/release/krono-control.exe`.
-
-Para crear el instalador de Windows:
-
-```bash
-cargo install cargo-packager --locked
 cargo packager --release
 ```
 
-Consulta la [guía de desarrollo](docs/es/DESARROLLO.md).
+Calen Rust i `cargo install cargo-packager --locked`. L’instal·lador es crea a `dist/`.
 
-## Datos y privacidad
+---
 
-Los datos se guardan localmente en `krono_data.json`, junto al ejecutable. Si esa carpeta no permite escribir, la aplicación utiliza `%APPDATA%\com.krono.control` en Windows.
-
-Los cambios se guardan automáticamente. Haz copias de seguridad periódicas de `krono_data.json`. No compartas públicamente ese archivo si contiene información personal.
-
-## Licencia
-
-Krono Control se distribuye bajo la licencia MIT. Consulta [LICENSE](LICENSE).
-
-## Enlaces del proyecto
-
-- [Código fuente](https://github.com/SolariuZ-Tech/krono-control)
-- [Versiones y descargas](https://github.com/SolariuZ-Tech/krono-control/releases)
-- [Incidencias y errores](https://github.com/SolariuZ-Tech/krono-control/issues)
+Llicència MIT. [LICENSE](LICENSE) · [Releases](https://github.com/SolariuZ-Tech/krono-control/releases) · [Issues](https://github.com/SolariuZ-Tech/krono-control/issues)
