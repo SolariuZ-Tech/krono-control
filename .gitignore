@@ -2,3 +2,4 @@
 /dist
 krono_data.json
 .gitignore
+Cargo.lock
